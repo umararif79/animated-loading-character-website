@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scout — the friendly guide of your website</title>
+<meta name="description" content="A website template featuring Scout, an animated character that thinks, searches and finds things for every visitor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='21' r='14' fill='%23FF8A3D'/%3E%3Cpath d='M20 4 Q17 0 12 2' stroke='%2326323E' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='5' r='3' fill='%2316A69B'/%3E%3Ccircle cx='15' cy='19' r='2.6' fill='%2326323E'/%3E%3Ccircle cx='25' cy='19' r='2.6' fill='%2326323E'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   SCOUT — website template with an animated guide
+   Single file, no external dependencies.
+   ============================================================ */
+:root{
+  --bg:#F7F3EC; --surface:#FFFFFF; --ink:#26323E; --muted:#6E7A87;
+  --orange:#FF8A3D; --orange-soft:#FFE3CD; --teal:#16A69B; --teal-soft:#D9F2EE;
+  --yellow:#FFD166; --violet:#7C6BF0; --line:#E9E1D5;
+  --shadow:0 14px 34px rgba(38,50,62,.10);
+  --radius:22px;
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  line-height:1.6; min-height:100vh;
+  background-image:radial-gradient(rgba(38,50,62,.055) 1px, transparent 1.4px);
+  background-size:26px 26px;
+}
+::selection{background:var(--orange-soft)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+[data-nav]{cursor:pointer}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:18px;
+  padding:14px 26px;background:rgba(247,243,236,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px;cursor:pointer}
+.brand svg{width:30px;height:30px;flex:none}
+.brand span i{font-style:normal;color:var(--orange)}
+.topnav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.topnav a{
+  padding:8px 14px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--muted);
+  transition:background .2s,color .2s;cursor:pointer;
+}
+.topnav a:hover{background:var(--orange-soft);color:var(--ink)}
+.topnav a.active{background:var(--ink);color:#fff}
+.badge{
+  display:none;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:var(--teal-soft);color:#0d7a71;font-size:12.5px;font-weight:700;
+  border:1px solid rgba(22,166,155,.25);margin-left:auto;white-space:nowrap;
+}
+.badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.45}}
+
+/* ---------- Layout ---------- */
+.page{display:none}
+.page.active{display:block;animation:pageIn .6s cubic-bezier(.2,.9,.3,1.05)}
+@keyframes pageIn{from{opacity:0;transform:translateY(26px) scale(.995)}to{opacity:1;transform:none}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 26px}
+.section{margin-top:70px}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.section-head h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.4px}
+.section-head p{color:var(--muted);font-size:14.5px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--teal);background:var(--teal-soft);
+  padding:6px 12px;border-radius:999px;margin-bottom:18px;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:10px;border:none;border-radius:14px;
+  padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;
+  transition:transform .18s,box-shadow .18s,background .18s;user-select:none;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(38,50,62,.22)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(38,50,62,.28)}
+.btn-accent{background:var(--orange);color:#fff;box-shadow:0 10px 24px rgba(255,138,61,.35)}
+.btn-accent:hover{transform:translateY(-2px);background:#ff7a23}
+.btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn-ghost:hover{border-color:var(--ink);background:#fff}
+.btn svg{width:18px;height:18px}
+
+/* ---------- Hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:64px 0 20px}
+.hero h1{font-size:clamp(40px,5.6vw,64px);line-height:1.03;letter-spacing:-2px;font-weight:800}
+.hero h1 .hl{color:var(--orange);position:relative;white-space:nowrap}
+.hero h1 .hl svg{position:absolute;left:0;bottom:-10px;width:100%;height:14px}
+.hero .lead{font-size:18px;color:var(--muted);max-width:480px;margin:20px 0 28px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hint{font-size:13px;color:var(--muted);margin-top:18px;display:flex;align-items:center;gap:8px}
+.hint .key{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-weight:700;font-size:12px}
+
+.stage-card{
+  position:relative;background:linear-gradient(160deg,#fff 0%,#FFF6EC 70%);border:1px solid var(--line);
+  border-radius:30px;box-shadow:var(--shadow);padding:96px 26px 26px;min-height:430px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+}
+.stage-card::before{
+  content:"";position:absolute;inset:18px;border:2px dashed rgba(38,50,62,.09);border-radius:22px;pointer-events:none;
+}
+.stage-caption{
+  position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:12.5px;color:var(--muted);
+  letter-spacing:.4px;
+}
+.stage-caption b{color:var(--orange)}
+#scout-hero{padding-top:26px}
+#scout-hero svg{width:min(320px,100%);height:auto;display:block}
+
+/* ---------- Ticker ---------- */
+.ticker-wrap{
+  border:1px solid var(--line);background:#fff;border-radius:16px;overflow:hidden;
+  display:flex;align-items:center;margin-top:56px;box-shadow:0 6px 18px rgba(38,50,62,.05);
+}
+.ticker-label{
+  flex:none;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;
+  font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  padding:13px 18px;white-space:nowrap;
+}
+.ticker{position:relative;flex:1;height:46px;overflow:hidden}
+.ticker-track{display:flex;align-items:center;white-space:nowrap;flex:none}
+.ticker-wrap:hover .ticker-inner{animation-play-state:paused}
+.ticker-inner{display:flex;width:max-content;animation:tick 34s linear infinite}
+.ticker-track span{font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:8px;padding-right:46px}
+.ticker-track span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- Cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px;box-shadow:0 4px 14px rgba(38,50,62,.05);position:relative;overflow:hidden;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#DCD2C2}
+.card .ic{
+  width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;
+}
+.card .ic svg{width:24px;height:24px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{font-size:14.5px;color:var(--muted)}
+.card .more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:13.5px;font-weight:700;color:var(--orange)}
+.card .more svg{width:14px;height:14px;transition:transform .2s}
+.card:hover .more svg{transform:translateX(4px)}
+
+/* ---------- Divider ---------- */
+.divider{margin:70px auto 0;max-width:1120px;padding:0 26px}
+.divider hr{border:none;border-top:2px dashed var(--line)}
+
+/* ---------- Page headers (inner pages) ---------- */
+.page-head{padding:64px 0 8px;max-width:760px}
+.page-head h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-1.5px;line-height:1.08;font-weight:800}
+.page-head p{color:var(--muted);font-size:17px;margin-top:14px}
+
+/* ---------- Feature list ---------- */
+.feature-row{
+  display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:start;
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:14px;
+  transition:transform .2s,box-shadow .2s;
+}
+.feature-row:hover{transform:translateX(6px);box-shadow:0 8px 22px rgba(38,50,62,.08)}
+.feature-row .num{
+  width:52px;height:52px;border-radius:50%;background:var(--teal-soft);color:#0d7a71;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;
+}
+.feature-row h3{font-size:17px;margin-bottom:4px}
+.feature-row p{font-size:14.5px;color:var(--muted)}
+
+/* ---------- Demo grid ---------- */
+.demo-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:26px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.panel h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel h3 svg{width:18px;height:18px;color:var(--orange)}
+.link-chip{
+  display:inline-flex;align-items:center;gap:8px;margin:0 10px 10px 0;padding:9px 15px;
+  background:var(--bg);border:1.5px solid var(--line);border-radius:999px;
+  font-size:13.5px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.link-chip:hover{border-color:var(--orange);background:var(--orange-soft);transform:translateY(-2px)}
+.link-chip svg{width:14px;height:14px;color:var(--orange)}
+.log{
+  font-family:Consolas,'SF Mono',Menlo,monospace;font-size:12.5px;background:var(--ink);color:#BFE8E3;
+  border-radius:14px;padding:16px;height:250px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
+}
+.log .line{opacity:0;animation:logIn .3s forwards}
+.log .line .t{color:#8B98A5;margin-right:8px}
+.log .line .ok{color:#7DE3C3}
+.log .line .scan{color:#FFC48A}
+@keyframes logIn{to{opacity:1}}
+
+.checklist{list-style:none;margin-top:8px}
+.checklist li{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:14.5px;align-items:flex-start}
+.checklist li:last-child{border-bottom:none}
+.checklist .tick{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal-soft);color:#0d7a71;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;margin-top:2px}
+
+/* ---------- Pricing ---------- */
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
+.price-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;position:relative}
+.price-card.popular{border:2px solid var(--ink);box-shadow:var(--shadow)}
+.price-card .tag{
+  position:absolute;top:-13px;right:20px;background:var(--orange);color:#fff;font-size:11.5px;font-weight:800;
+  letter-spacing:.8px;padding:5px 12px;border-radius:999px;text-transform:uppercase;
+}
+.price-card h3{font-size:16px;color:var(--muted);font-weight:700}
+.price-card .price{font-size:42px;font-weight:800;letter-spacing:-1.5px;margin:10px 0 2px}
+.price-card .price small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}
+.price-card ul{list-style:none;margin:18px 0 22px}
+.price-card li{padding:7px 0;font-size:14px;color:var(--muted);display:flex;gap:9px;align-items:center}
+.price-card li svg{width:15px;height:15px;color:var(--teal);flex:none}
+.price-card .btn{width:100%;justify-content:center}
+
+/* ---------- FAQ ---------- */
+.faq{margin-top:30px}
+.faq details{
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:12px;
+  transition:border-color .2s;
+}
+.faq details[open]{border-color:var(--orange);box-shadow:0 8px 20px rgba(38,50,62,.07)}
+.faq summary{font-weight:700;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .plus{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;transition:transform .25s,background .25s}
+.faq details[open] summary .plus{transform:rotate(45deg);background:var(--orange-soft);color:var(--orange)}
+.faq details p{margin-top:12px;color:var(--muted);font-size:14.5px}
+
+/* ---------- Blog previews ---------- */
+.blog-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:30px}
+.blog-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .22s,box-shadow .22s;cursor:pointer}
+.blog-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.blog-art{height:130px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.blog-art svg{width:64px;height:64px;opacity:.9}
+.blog-card .body{padding:20px 22px 24px}
+.blog-card .meta{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.blog-card h3{font-size:17.5px;line-height:1.35;margin-bottom:8px}
+.blog-card p{font-size:14px;color:var(--muted)}
+
+/* ---------- Article ---------- */
+.article{max-width:720px;padding-top:56px}
+.article h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.2px;line-height:1.15;margin:16px 0 18px}
+.article .byline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin-bottom:34px}
+.article .byline .ava{width:38px;height:38px;border-radius:50%;background:var(--orange-soft);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--orange)}
+.article p{margin-bottom:20px;font-size:16.5px;color:#3B4956}
+.article h2{font-size:23px;margin:34px 0 14px;letter-spacing:-.4px}
+.article blockquote{
+  border-left:4px solid var(--orange);background:#fff;border-radius:0 16px 16px 0;
+  padding:18px 22px;margin:26px 0;font-size:16.5px;font-style:italic;color:var(--ink);box-shadow:0 4px 14px rgba(38,50,62,.05);
+}
+.article .end{
+  margin-top:44px;background:var(--ink);color:#fff;border-radius:var(--radius);padding:28px 30px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.article .end p{color:#C9D2DA;margin:0;font-size:15px}
+.article .end h3{font-size:19px;margin-bottom:4px}
+
+/* ---------- Contact ---------- */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:36px}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.form-card label{display:block;font-size:13.5px;font-weight:700;margin:16px 0 6px}
+.form-card input,.form-card textarea,.form-card select{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;
+  font-size:14.5px;color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.form-card input:focus,.form-card textarea:focus,.form-card select:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,138,61,.15);background:#fff}
+.form-card textarea{resize:vertical;min-height:110px}
+.form-card .btn{margin-top:22px;width:100%;justify-content:center}
+.contact-side{display:flex;flex-direction:column;gap:16px}
+.contact-tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;gap:16px;align-items:flex-start;transition:transform .2s}
+.contact-tile:hover{transform:translateX(5px)}
+.contact-tile .ico{flex:none;width:44px;height:44px;border-radius:13px;background:var(--orange-soft);display:flex;align-items:center;justify-content:center}
+.contact-tile .ico svg{width:21px;height:21px;color:var(--orange)}
+.contact-tile h4{font-size:15px;margin-bottom:3px}
+.contact-tile p{font-size:13.5px;color:var(--muted)}
+
+/* ---------- Keyframes page ---------- */
+.kf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:26px 0 40px}
+.kf-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.kf-card .kf-name{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.kf-card .kf-name .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.kf-card .kf-desc{font-size:12.5px;color:var(--muted)}
+.kf-card code{font-size:11.5px;background:var(--bg);padding:2px 7px;border-radius:6px;display:inline-block;margin-top:8px;color:#0d7a71}
+
+/* ---------- About page ---------- */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:36px;align-items:start}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.stat .n{font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--orange)}
+.stat .l{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.about-copy p{color:#3B4956;font-size:15.5px;margin-bottom:18px}
+.about-copy .quote{background:var(--teal-soft);border-radius:18px;padding:22px;font-style:italic;font-size:15px;color:#0d5e57}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:90px;padding:44px 0 120px;background:rgba(255,255,255,.5)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+.foot-brand p{font-size:13.5px;color:var(--muted);margin-top:12px;max-width:250px}
+.foot-col h4{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.foot-col a{display:block;font-size:14px;color:#4A5764;padding:4px 0;font-weight:600;cursor:pointer}
+.foot-col a:hover{color:var(--orange)}
+.copyright{margin-top:36px;padding-top:22px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ============================================================
+   SCOUT — character, bubble, dock
+   ============================================================ */
+.bubble{
+  position:fixed;z-index:80;max-width:270px;background:#fff;border:1.5px solid var(--line);
+  border-radius:16px 16px 16px 5px;padding:11px 16px;box-shadow:0 12px 30px rgba(38,50,62,.16);
+  font-size:13.5px;font-weight:600;line-height:1.45;color:var(--ink);
+  opacity:0;transform:translateY(8px) scale(.92);transform-origin:bottom left;
+  transition:opacity .22s,transform .22s;pointer-events:none;
+}
+.bubble.show{opacity:1;transform:none}
+.bubble.flip{border-radius:16px 16px 5px 16px}
+.bubble::before{content:"";position:absolute;border:9px solid transparent;display:none}
+.bubble::after{content:"";position:absolute;border:10px solid transparent;display:none}
+.bubble.from-top{border-radius:16px;transform-origin:top center}
+.bubble.from-top::before{display:block;left:50%;margin-left:-9px;top:auto;bottom:-18px;border-top-color:var(--line);border-bottom:0}
+.bubble.from-top::after{display:block;left:50%;margin-left:-10px;top:auto;bottom:-16px;border-top-color:#fff;border-bottom:0}
+.bubble b{color:var(--orange)}
+.bubble .typing{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.bubble .typing i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:tdot 1s infinite}
+.bubble .typing i:nth-child(2){animation-delay:.15s}
+.bubble .typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-3px);opacity:1}}
+
+#scout-dock{
+  position:fixed;left:22px;bottom:20px;z-index:85;width:128px;height:158px;cursor:pointer;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  filter:drop-shadow(0 14px 18px rgba(38,50,62,.18));
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  will-change:transform;
+}
+#scout-dock svg{width:100%;height:100%;overflow:visible;display:block}
+#scout-dock:hover{transform:translateY(-4px) scale(1.02)}
+#scout-dock.walking{filter:drop-shadow(0 20px 16px rgba(38,50,62,.24))}
+#scout-dock.walking svg{animation:dockTilt 1s ease-in-out infinite}
+@keyframes dockTilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+
+/* ---------- Sweep overlay (search animation) ---------- */
+#sweep-layer{
+  position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;
+  transition:opacity .4s;background:rgba(38,50,62,.12);backdrop-filter:blur(1.5px);
+  overflow:hidden;
+}
+#sweep-layer.on{opacity:1}
+#sweep-layer .ring{
+  position:absolute;left:50%;top:40%;width:130px;height:130px;margin:-65px 0 0 -65px;
+  border-radius:50%;border:3px dashed #16A69B;opacity:0;
+}
+#sweep-layer.on .ring{animation:ringOut 1.6s ease-out infinite}
+#sweep-layer.on .r2{animation-delay:.35s}
+#sweep-layer.on .r3{animation-delay:.7s}
+@keyframes ringOut{from{transform:scale(.25);opacity:.9}to{transform:scale(7.5);opacity:0}}
+#sweep-layer .scanline{
+  position:absolute;left:0;right:0;top:0;height:16vh;opacity:0;
+  background:linear-gradient(180deg,rgba(255,209,102,0),rgba(255,209,102,.30) 55%,rgba(22,166,155,.55) 100%);
+}
+#sweep-layer.on .scanline{animation:scanY 1.2s linear infinite;opacity:1}
+@keyframes scanY{from{transform:translateY(-16vh)}to{transform:translateY(110vh)}}
+#sweep-layer .beam{
+  position:absolute;top:0;bottom:0;left:-24vw;width:24vw;transform:skewX(-12deg);
+  background:linear-gradient(90deg,rgba(22,166,155,0),rgba(22,166,155,.10) 55%,rgba(255,209,102,.38) 92%,rgba(255,209,102,.75));
+}
+#sweep-layer.on .beam{animation:beamX 1.45s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes beamX{to{left:112vw}}
+
+/* Heading highlight when a searched page opens */
+.found-flash{animation:foundFlash 1.3s ease-out .5s}
+@keyframes foundFlash{
+  0%{text-shadow:none}
+  30%{text-shadow:0 0 36px rgba(255,209,102,.95),0 0 6px rgba(255,138,61,.65)}
+  100%{text-shadow:none}
+}
+
+/* ---------- Animatable character parts (class based) ---------- */
+.character .body{transform-box:fill-box;transform-origin:center;animation:scoutBob 2.8s ease-in-out infinite}
+.character .eyes{transform-box:fill-box;transform-origin:center;animation:scoutBlink 4.6s infinite}
+.character .mouth{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.character .feeler{transform-box:fill-box;transform-origin:50% 100%;animation:scoutWiggle 2.2s ease-in-out infinite}
+.character .mag-body{transition:transform .35s;transform-box:fill-box;transform-origin:85% 85%}
+@keyframes scoutBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes scoutBlink{0%,43%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes scoutWiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
+.character .cog{opacity:0;transition:opacity .3s}
+.character.thinking .cog{opacity:1}
+.character.thinking .cog1{animation:scoutSpin 2.4s linear infinite;transform-box:fill-box;transform-origin:center}
+.character.thinking .cog2{animation:scoutSpin 1.7s linear infinite reverse;transform-box:fill-box;transform-origin:center}
+.character.thinking .feeler{animation:scoutWiggle .8s ease-in-out infinite}
+.character.scanning .mag-body{transform:rotate(-14deg) translateY(2px)}
+.character.scanning .lamp-glow{opacity:.55}
+.character.thinking .lamp-glow{opacity:.25}
+.character.yes .body{animation:scoutHop .4s ease-out infinite}
+.character.no .body{animation:scoutShake .36s ease-in-out}
+.character.yes .mouth,.character.scanning .mouth{transform:translateY(-1px)}
+.character.walking .body{animation:scoutWalk .34s ease-in-out infinite}
+@keyframes scoutSpin{to{transform:rotate(360deg)}}
+@keyframes scoutHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) scale(1.04,.96)}}
+@keyframes scoutShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes scoutWalk{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-1.5deg)}}
+.character .lamp-glow{transition:opacity .3s}
+.character .sparkle{opacity:0;transform-box:fill-box;transform-origin:center}
+.character.spark .sparkle{animation:sparkPop .8s ease-out forwards}
+@keyframes sparkPop{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+#scout-dock.walking .body{animation:scoutWalk .34s ease-in-out infinite}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:120;
+  background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:13px 22px;border-radius:14px;
+  box-shadow:0 14px 34px rgba(38,50,62,.3);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;
+  display:flex;align-items:center;gap:10px;max-width:90vw;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast svg{width:17px;height:17px;color:var(--teal)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;padding-top:40px}
+  .stage-card{min-height:360px;order:-1}
+  .cards,.pricing{grid-template-columns:1fr 1fr}
+  .demo-grid,.contact-grid,.about-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .topnav{width:100%;order:3;justify-content:flex-start;overflow-x:auto;margin-left:0}
+}
+@media (max-width:620px){
+  .cards,.pricing,.blog-grid,.stat-grid,.foot-grid{grid-template-columns:1fr}
+  .topbar{padding:12px 16px;flex-wrap:wrap}
+  .wrap{padding:0 18px}
+  #scout-dock{width:96px;height:120px;left:12px;bottom:12px}
+  .bubble{max-width:230px;font-size:12.5px}
+  .section{margin-top:50px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="brand" data-nav="home" title="Go home">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="22" r="14" fill="#FF8A3D"/>
+      <path d="M20 8 Q17 2 11 4" stroke="#26323E" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="20" cy="8.5" r="3" fill="#16A69B"/>
+      <circle cx="15" cy="20" r="2.5" fill="#26323E"/>
+      <circle cx="25" cy="20" r="2.5" fill="#26323E"/>
+      <path d="M17 26 Q20 28.5 23 26" stroke="#26323E" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <span>web<i>scout</i></span>
+  </div>
+  <div class="badge" id="badge"><span class="pulse"></span><span id="badgeText">Scout is hunting…</span></div>
+  <nav class="topnav" id="topnav">
+    <a data-nav="home" class="active">Home</a>
+    <a data-nav="features">Features</a>
+    <a data-nav="demo">Playground</a>
+    <a data-nav="pricing">Pricing</a>
+    <a data-nav="about">About</a>
+    <a data-nav="blog">Blog</a>
+    <a data-nav="contact">Contact</a>
+  </nav>
+</header>
+
+<main id="app">
+
+<!-- ================= HOME ================= -->
+<section class="page active" data-page="home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">&#9733; A template with a heart</span>
+        <h1>Your website,<br>with a friendly
+          <span class="hl">scout
+            <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 50 2 100 8 T 197 6" fill="none" stroke="#FFD166" stroke-width="6" stroke-linecap="round"/></svg>
+          </span>
+        </h1>
+        <p class="lead">Meet Scout — a tiny animated character that thinks while you browse, searches every page for you, and points out the things worth finding. No dark patterns, just a helpful companion.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" data-nav="features">
+            See what Scout does
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <button class="btn btn-ghost" data-nav="demo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Try the playground
+          </button>
+        </div>
+        <p class="hint">Watch Scout's eyes follow your mouse — it is looking for your next click.</p>
+      </div>
+
+      <div class="stage-card">
+        <div id="scout-hero"></div>
+        <div class="stage-caption"><b>Scout</b> — page hunter, born ready</div>
+      </div>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker-label">Search log</div>
+      <div class="ticker">
+        <div class="ticker-inner">
+        <div class="ticker-track" id="tickerTrack">
+          <span>scanned 12 sections on the home page</span>
+          <span>found “Pricing” in 240ms</span>
+          <span>peeked inside the FAQ before you did</span>
+          <span>followed your cursor across 3 cards</span>
+          <span>smoothed the way to the Blog</span>
+          <span>counted 31 links, all safe to click</span>
+          <span>thinking about what you'll search next…</span>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>What Scout does for you</h2>
+        <p>every second of the visit</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="ic" style="background:var(--orange-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg></div>
+          <h3>Thinks while you browse</h3>
+          <p>When you pause, Scout wonders out loud about what you might be hunting for — then follows your cursor with its eyes.</p>
+          <span class="more">How it thinks <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </article>
+        <article class="card">
+          <div class="ic" style="background:var(--teal-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#16A69B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11.5l2 2 3.5-3.5"/></svg></div>
+          <h3>Searches every page</h3>
+          <p>Before each page opens, Scout runs ahead with a magnifier, sweeps the layout, and announces what it found.</p>
+          <span class="more">See the search <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </article>
+        <article class="card">
+          <div class="ic" style="background:#FFF3D6"><svg viewBox="0 0 24 24" fill="none" stroke="#D9A21B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg></div>
+          <h3>Finds things first</h3>
+          <p>Hover any link or button and Scout whispers what waits on the other side — so nobody clicks blind.</p>
+          <span class="more">Try it on a link <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><hr></div>
+
+  <div class="wrap section">
+    <div class="section-head">
+      <h2>Latest from the field journal</h2>
+      <p>notes from a tiny explorer</p>
+    </div>
+    <div class="blog-grid">
+      <article class="blog-card" data-nav="article">
+        <div class="blog-art" style="background:linear-gradient(135deg,#FFE3CD,#FFD166)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#26323E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">Guides · 6 min</div>
+          <h3>How to make visitors feel found, not hunted</h3>
+          <p>The psychology of a good guide — and why a searching character beats a blinking banner.</p>
+        </div>
+      </article>
+      <article class="blog-card" data-nav="article">
+        <div class="blog-art" style="background:linear-gradient(135deg,#D9F2EE,#A8E3DB)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#26323E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">Performance · 4 min</div>
+          <h3>240 milliseconds: the search budget we give Scout</h3>
+          <p>A tiny character with a tiny time limit. Here's how the sweep stays snappy on every page.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="page" data-page="features">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">The toolkit</span>
+      <h1>Everything a tiny scout needs to be helpful.</h1>
+      <p>Four behaviours, one character. Scout reacts to your mouse, your pause, your hover and your clicks — and every single one of them is included in this template.</p>
+    </div>
+
+    <div class="section" style="margin-top:36px">
+      <div class="feature-row"><div class="num">01</div><div><h3>Eyes that follow you</h3><p>Scout's pupils track your cursor across the whole page, and occasionally glance at the section you seem to be heading for.</p></div></div>
+      <div class="feature-row"><div class="num">02</div><div><h3>Thought bubbles on a pause</h3><p>Stop moving for two seconds and Scout starts thinking — “Where would I go next?” Pauses let a site breathe.</p></div></div>
+      <div class="feature-row"><div class="num">03</div><div><h3>A real search before every page</h3><p>On any internal link, Scout runs ahead, sweeps the screen with a magnifier and ripple rings, finds the page title, and only then lets you through.</p></div></div>
+      <div class="feature-row"><div class="num">04</div><div><h3>Signals for what you're hovering</h3><p>Links, cards and buttons carry <code>data-hint</code> attributes — little notes Scout reads aloud in its bubble so there are no surprises.</p></div></div>
+    </div>
+
+    <div class="section">
+      <div class="panel">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg>A drop-in character</h3>
+        <p style="color:var(--muted);font-size:14.5px">The whole character is one inline SVG with CSS keyframes — no libraries, no canvas, no video files. Copy the <code>#scout-dock</code> block, the styles and the small controller script into any site.</p>
+        <pre style="margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:12.5px;line-height:1.7;color:#0d7a71"><code>&lt;div id="scout-dock" data-scout&gt;&lt;/div&gt;
+&lt;a href="/pricing" data-nav="pricing"&gt;Pricing&lt;/a&gt;
+
+&lt;script&gt;
+  // Scout intercepts internal nav links,
+  // sweeps the page, then opens it.
+  Scout.init();
+&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO / PLAYGROUND ================= -->
+<section class="page" data-page="demo">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Playground</span>
+      <h1>Poke Scout. It's allowed.</h1>
+      <p>Click the character to say hi, hover the links below to hear hints, and watch the live search log update as Scout works.</p>
+    </div>
+
+    <div class="demo-grid">
+      <div class="panel">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Links Scout has scouted</h3>
+        <div id="chipZone">
+          <button class="link-chip" data-nav="pricing" data-hint="Prices live here — three plans, no surprises.">Pricing <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="link-chip" data-nav="features" data-hint="A list of everything Scout can do.">Features <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="link-chip" data-nav="article" data-hint="A journal entry about being found, not hunted.">Journal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="link-chip" data-nav="contact" data-hint="Scout reads every message. All of them.">Contact <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="link-chip" data-nav="about" data-hint="Origin story of a small orange character.">About <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <h3 style="margin-top:26px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 6.3L21 9l-5 4.3L17.5 20 12 16.5 6.5 20 8 13.3 3 9l6.4-.7z"/></svg>Buttons that trigger reactions</h3>
+        <div>
+          <button class="link-chip" data-scout-act="think">Make Scout think</button>
+          <button class="link-chip" data-scout-act="hunt">Make Scout hunt</button>
+          <button class="link-chip" data-scout-act="yes">Get a nod of approval</button>
+          <button class="link-chip" data-scout-act="no">Confuse Scout</button>
+          <button class="link-chip" data-scout-act="trip">Random search</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>Live search log</h3>
+        <div class="log" id="log"></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:12px">Every sweep and find is logged here in real time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="page" data-page="pricing">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Pricing</span>
+      <h1>One small scout. Three sizes.</h1>
+      <p>Pick the plan that fits your project. Every plan includes the full character, the search animation and the hint system.</p>
+    </div>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>Wanderer</h3>
+        <div class="price">$0<small> / forever</small></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>One-page template</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Eye-tracking mascot</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Basic search animation</li>
+        </ul>
+        <button class="btn btn-ghost" data-nav="contact">Start wandering</button>
+      </div>
+      <div class="price-card popular">
+        <span class="tag">Most popular</span>
+        <h3>Pathfinder</h3>
+        <div class="price">$12<small> / month</small></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Unlimited pages</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Custom hints &amp; thoughts</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Search log analytics</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Priority support</li>
+        </ul>
+        <button class="btn btn-accent" data-nav="contact">Become a pathfinder</button>
+      </div>
+      <div class="price-card">
+        <h3>Expedition</h3>
+        <div class="price">$49<small> / month</small></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Everything in Pathfinder</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Multiple mascot skins</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Dedicated scout team</li>
+        </ul>
+        <button class="btn btn-primary" data-nav="contact">Plan an expedition</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Questions before you set off</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Does the character slow the site down? <span class="plus">+</span></summary>
+          <p>No — Scout is a single SVG with CSS animations. The whole character weighs less than a small photo, and it doesn't block rendering.</p>
+        </details>
+        <details>
+          <summary>Can I change the search animation? <span class="plus">+</span></summary>
+          <p>Yes. The sweep animation runs for about 1.4 seconds by default; you can shorten it, restyle the ripple rings, or swap the magnifier for any icon you like.</p>
+        </details>
+        <details>
+          <summary>What happens if someone opens a link in a new tab? <span class="plus">+</span></summary>
+          <p>Scout politely fades and does nothing — it only intercepts same-page navigation, so new-tab links and external sites behave normally.</p>
+        </details>
+        <details>
+          <summary>Does it respect reduced-motion settings? <span class="plus">+</span></summary>
+          <p>Yes. If a visitor prefers reduced motion, Scout stays calm and the search becomes an instant transition.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="page" data-page="about">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">About</span>
+      <h1>Small character. Large job description.</h1>
+      <p>Scout was drawn in an afternoon and has been searching ever since. This template is its home.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy">
+        <p>Every website has a front door, and most visitors arrive with a question. Scout exists to shorten the walk between the door and the answer — by thinking, watching, and searching a second ahead of you.</p>
+        <p>The character is deliberately simple: a round body, two eyes that follow your cursor, a feeler for picking up web pages, and a magnifier for sweeping a screen before you enter it.</p>
+        <div class="quote">“I don't find things for people. I find things <em>with</em> them — that's the difference.” — Scout</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" data-count="1240">0</div><div class="l">pages swept this week</div></div>
+        <div class="stat"><div class="n" data-count="240" data-suffix="ms">0</div><div class="l">average search time</div></div>
+        <div class="stat"><div class="n" data-count="31">0</div><div class="l">links scouted right now</div></div>
+        <div class="stat"><div class="n" data-count="1">0</div><div class="l">very proud character</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BLOG INDEX ================= -->
+<section class="page" data-page="blog">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Field journal</span>
+      <h1>Notes from the search trail.</h1>
+      <p>Short entries about guiding, finding, and the strange joy of a well-placed hint.</p>
+    </div>
+    <div class="blog-grid">
+      <article class="blog-card" data-nav="article" data-hint="Read: how to make visitors feel found, not hunted.">
+        <div class="blog-art" style="background:linear-gradient(135deg,#FFE3CD,#FFD166)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#26323E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">Guides · 6 min</div>
+          <h3>How to make visitors feel found, not hunted</h3>
+          <p>The psychology of a good guide — and why a searching character beats a blinking banner.</p>
+        </div>
+      </article>
+      <article class="blog-card" data-nav="article" data-hint="Read: the 240 millisecond search budget.">
+        <div class="blog-art" style="background:linear-gradient(135deg,#D9F2EE,#A8E3DB)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#26323E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">Performance · 4 min</div>
+          <h3>240 milliseconds: the search budget we give Scout</h3>
+          <p>A tiny character with a tiny time limit. Here's how the sweep stays snappy on every page.</p>
+        </div>
+      </article>
+      <article class="blog-card" data-nav="article" data-hint="Read: hints without hunting.">
+        <div class="blog-art" style="background:linear-gradient(135deg,#E9E4FF,#C9BFFF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#26323E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 1.9V17h5.4v-1.3c0-.7.3-1.4.9-1.9A6 6 0 0 0 12 3z"/><path d="M9.8 20.5h4.4"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">Design · 5 min</div>
+          <h3>Hints without hunting: writing micro-copy for a mascot</h3>
+          <p>Five rules for hint text that helps visitors without sounding like a pop-up ad.</p>
+        </div>
+      </article>
+      <article class="blog-card" data-nav="article" data-hint="Read: the caretaker of tiny pages.">
+        <div class="blog-art" style="background:linear-gradient(135deg,#FFE3CD,#FFB48A)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#26323E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">Culture · 3 min</div>
+          <h3>The caretaker of tiny pages: a day in Scout's shoes</h3>
+          <p>From the first blink of the morning to the last ripple of the night.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARTICLE ================= -->
+<section class="page" data-page="article">
+  <div class="wrap article">
+    <span class="eyebrow">Field journal · Guides</span>
+    <h1>How to make visitors feel found, not hunted</h1>
+    <div class="byline">
+      <div class="ava">S</div>
+      <div>By <strong>Scout</strong> &nbsp;·&nbsp; 6 min read &nbsp;·&nbsp; December 2026</div>
+    </div>
+    <p>There is a particular feeling that website visitors get when a page is working for them, and another when they suspect it is working on them. The first feels like being found. The second feels like being hunted. Every design decision — including whether to have a mascot at all — pushes the experience one way or the other.</p>
+    <h2>Hunting looks like this</h2>
+    <p>Countdown timers that reset when you leave. Pop-ups that arrive before you've read a single sentence. Cookie banners that require a law degree. Hunting is any pattern that treats the visitor's attention as territory to be captured rather than a question to be answered.</p>
+    <blockquote>A guide searches for you. A hunter searches for your wallet. The animation is the same; the intent is not.</blockquote>
+    <h2>Finding looks like this</h2>
+    <p>Finding is quieter. It is a character that notices you've paused and thinks out loud. It is a hint that appears next to a link before you click it, not an interstitial after. It is a search animation that says “I'm checking the next page for you” instead of “wait while we sell you something.”</p>
+    <p>The trick is that a searching character makes a very specific promise: <em>this page is worth entering, and I've made sure</em>. Break that promise with a slow page or a deceptive link and you've turned a guide into a hunter in one click.</p>
+    <h2>Three small rules</h2>
+    <p><strong>1. Always search before you open.</strong> The animation takes about a second — enough to feel deliberate, short enough to never annoy. It reframes the page transition as a service.</p>
+    <p><strong>2. Keep hints honest.</strong> If Scout says a link leads to prices, it must lead to prices. Micro-copy is a promise.</p>
+    <p><strong>3. Let the character rest.</strong> Scout blinks, idles, and occasionally thinks — but never chases the cursor around the screen. Helpful is calm.</p>
+    <div class="end">
+      <div>
+        <h3>Want to see it in action?</h3>
+        <p>The playground has every behaviour switched on.</p>
+      </div>
+      <button class="btn btn-accent" data-nav="demo">Open the playground</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="page" data-page="contact">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Contact</span>
+      <h1>Scout is all ears. And one eye. And a feeler.</h1>
+      <p>Tell us what your visitors keep hunting for, and we'll help Scout find it faster.</p>
+    </div>
+    <div class="contact-grid">
+      <form class="form-card" id="contactForm" novalidate>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div>
+            <label for="fname">Your name</label>
+            <input id="fname" name="name" type="text" placeholder="Ada Lovelace" autocomplete="name">
+          </div>
+          <div>
+            <label for="femail">Email</label>
+            <input id="femail" name="email" type="email" placeholder="ada@example.com" autocomplete="email">
+          </div>
+        </div>
+        <label for="ftopic">What's it about?</label>
+        <select id="ftopic" name="topic">
+          <option>A new scout for my website</option>
+          <option>Tweaking the search animation</option>
+          <option>Hint &amp; micro-copy help</option>
+          <option>Just saying hi to Scout</option>
+        </select>
+        <label for="fmsg">Message</label>
+        <textarea id="fmsg" name="message" placeholder="My visitors keep missing the pricing page…"></textarea>
+        <button class="btn btn-accent" type="submit">
+          Send to Scout
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+        </button>
+      </form>
+      <div class="contact-side">
+        <div class="contact-tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
+          <div><h4>Email</h4><p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="06756569737246637e676b766a632865696b">[email&#160;protected]</a> — replies within one sweep.</p></div>
+        </div>
+        <div class="contact-tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+          <div><h4>Office hours</h4><p>Mon–Fri, 9:00–17:00. Scout naps on weekends.</p></div>
+        </div>
+        <div class="contact-tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.3-.9L3 21l1.9-5.6a8.4 8.4 0 1 1 16.1-3.9z"/></svg></div>
+          <div><h4>The bubble</h4><p>Hover any link on this site — that's Scout whispering.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand" data-nav="home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="22" r="14" fill="#FF8A3D"/>
+            <circle cx="15" cy="20" r="2.5" fill="#26323E"/>
+            <circle cx="25" cy="20" r="2.5" fill="#26323E"/>
+            <path d="M17 26 Q20 28.5 23 26" stroke="#26323E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span>web<i>scout</i></span>
+        </div>
+        <p>A website template with an animated character that thinks, searches and finds things for every visitor.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Site</h4>
+        <a data-nav="home">Home</a>
+        <a data-nav="features">Features</a>
+        <a data-nav="demo">Playground</a>
+        <a data-nav="pricing">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <h4>Learn</h4>
+        <a data-nav="blog">Field journal</a>
+        <a data-nav="article">Featured article</a>
+        <a data-nav="about">About Scout</a>
+      </div>
+      <div class="foot-col">
+        <h4>Reach us</h4>
+        <a data-nav="contact">Contact</a>
+        <a data-scout-act="hunt">Watch Scout hunt</a>
+        <a data-scout-act="trip">Random page</a>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>© 2026 webscout template. Scout is fictional; the searching is real.</span>
+      <span>Made with HTML, CSS and one very curious character.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCOUT ================= -->
+<div class="bubble" id="bubble" aria-live="polite"></div>
+<div id="scout-dock" title="Say hi to Scout" aria-label="Scout, your guide"></div>
+<div id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg><span id="toastText"></span></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function(){
+'use strict';
+/* ============================================================
+   SCOUT CONTROLLER
+   Character = one inline SVG. Parts use classes so the same
+   markup works for both the hero copy and the fixed dock copy.
+   ============================================================ */
+var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+var CHARACTER_SVG = [
+'<svg class="character" viewBox="0 0 160 176" aria-hidden="true">',
+  '<ellipse cx="80" cy="170" rx="40" ry="6.5" fill="#26323E" opacity=".12"/>',
+  '<g class="feeler">',
+    '<path d="M80 48 Q74 28 58 23" fill="none" stroke="#26323E" stroke-width="4" stroke-linecap="round"/>',
+    '<circle cx="56" cy="22" r="6" fill="#FFD166"/>',
+  '</g>',
+  '<g class="cogs">',
+    '<g class="cog cog1"><circle cx="122" cy="34" r="8" fill="none" stroke="#7C6BF0" stroke-width="4"/><circle cx="122" cy="34" r="1.8" fill="#7C6BF0"/></g>',
+    '<g class="cog cog2"><circle cx="134" cy="54" r="5.5" fill="none" stroke="#16A69B" stroke-width="3.4"/><circle cx="134" cy="54" r="1.4" fill="#16A69B"/></g>',
+  '</g>',
+  '<g class="body">',
+    '<ellipse cx="66" cy="156" rx="12" ry="7" fill="#26323E"/>',
+    '<ellipse cx="94" cy="156" rx="12" ry="7" fill="#26323E"/>',
+    '<path d="M52 76 L44 46 Q43 40 49 40 L60 40 Q64 40 65 44 L70 68 Z" fill="#E8732B"/>',
+    '<path d="M72 68 L76 38 Q77 33 83 33 L93 33 Q99 33 100 38 L104 68 Z" fill="#E8732B"/>',
+    '<circle cx="80" cy="104" r="48" fill="#FF8A3D"/>',
+    '<ellipse cx="80" cy="148" rx="34" ry="11" fill="#F1741F"/>',
+    '<ellipse cx="61" cy="86" rx="12" ry="7.5" fill="#FFB27A" transform="rotate(-28 61 86)"/>',
+    '<ellipse cx="58" cy="139" rx="7" ry="4.5" fill="#C95A12" opacity=".55"/>',
+    '<ellipse cx="102" cy="139" rx="7" ry="4.5" fill="#C95A12" opacity=".55"/>',
+    '<g class="eyes">',
+      '<ellipse cx="66" cy="102" rx="12.5" ry="12.5" fill="#fff"/>',
+      '<ellipse cx="94" cy="102" rx="12.5" ry="12.5" fill="#fff"/>',
+      '<circle class="pupil" cx="66" cy="102" r="6" fill="#26323E"/>',
+      '<circle class="pupil" cx="94" cy="102" r="6" fill="#26323E"/>',
+      '<circle cx="64" cy="99" r="2" fill="#fff"/>',
+      '<circle cx="92" cy="99" r="2" fill="#fff"/>',
+    '</g>',
+    '<path class="mouth" d="M70 122 Q80 130 90 122" fill="none" stroke="#26323E" stroke-width="3" stroke-linecap="round"/>',
+    '<circle cx="53" cy="114" r="5.5" fill="#FF6FA5" opacity=".5"/>',
+    '<circle cx="107" cy="114" r="5.5" fill="#FF6FA5" opacity=".5"/>',
+  '</g>',
+  '<g class="mag">',
+    '<g class="mag-body">',
+      '<circle cx="126" cy="97" r="16.5" fill="rgba(22,166,155,.16)" stroke="#16A69B" stroke-width="5"/>',
+      '<path d="M138 109 L149 120" stroke="#16A69B" stroke-width="6.5" stroke-linecap="round"/>',
+      '<g class="lamp">',
+        '<path d="M112 84 Q126 70 140 84" fill="none" stroke="#26323E" stroke-width="3" stroke-linecap="round"/>',
+        '<circle class="lamp-glow" cx="126" cy="76" r="9" fill="#FFD166" opacity=".12"/>',
+        '<circle cx="126" cy="76" r="3.4" fill="#FFD166" stroke="#26323E" stroke-width="2"/>',
+      '</g>',
+    '</g>',
+  '</g>',
+  '<g class="sparkle">',
+    '<path d="M28 44 l3.2 8 8 3.2 -8 3.2 -3.2 8 -3.2 -8 -8 -3.2 8 -3.2z" fill="#FFD166"/>',
+    '<path d="M46 26 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2z" fill="#16A69B"/>',
+    '<circle cx="24" cy="70" r="3" fill="#FF8A3D"/>',
+  '</g>',
+'</svg>'
+].join('');
+
+/* ---------- refs ---------- */
+var dock      = document.getElementById('scout-dock');
+var heroMount = document.getElementById('scout-hero');
+var bubble    = document.getElementById('bubble');
+var badge     = document.getElementById('badge');
+var badgeText = document.getElementById('badgeText');
+var toast     = document.getElementById('toast');
+var toastText = document.getElementById('toastText');
+var logEl     = document.getElementById('log');
+var topnav    = document.getElementById('topnav');
+
+dock.innerHTML = CHARACTER_SVG;
+if(heroMount) heroMount.innerHTML = CHARACTER_SVG;
+var roots = [dock];
+if(heroMount) roots.push(heroMount);
+
+var mouse = {x: innerWidth/2, y: innerHeight/2};
+var lastMove = performance.now();
+var hovering = null;
+var navBusy = false;
+var currentPage = 'home';
+
+/* ---------- tiny utils ---------- */
+function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ---------- character states ---------- */
+var STATE_CLASSES = ['thinking','scanning','yes','no','spark','walking'];
+function setStates(){
+  var names = [].slice.call(arguments);
+  roots.forEach(function(r){
+    STATE_CLASSES.forEach(function(c){ r.classList.toggle(c, names.indexOf(c) > -1); });
+  });
+}
+function addState(n){ roots.forEach(function(r){ r.classList.add(n); }); }
+function clearState(){ setStates(); }
+
+function setMouth(kind){
+  var d;
+  if(kind === 'open')       d = 'M70 121 Q80 136 90 121 Q80 127 70 121';
+  else if(kind === 'smile') d = 'M69 121 Q80 133 91 121';
+  else if(kind === 'wobble')d = 'M71 124 Q76 119 80 124 Q84 129 89 124';
+  else                      d = 'M70 122 Q80 130 90 122';
+  roots.forEach(function(r){
+    var m = r.querySelector('.mouth');
+    if(m) m.setAttribute('d', d);
+  });
+}
+
+var stateTimer = null;
+function react(state, ms){
+  if(navBusy) return;
+  setStates(state);
+  setMouth(state === 'thinking' ? 'wobble' : state === 'scanning' ? 'open' : state === 'no' ? 'wobble' : 'smile');
+  clearTimeout(stateTimer);
+  stateTimer = setTimeout(function(){ clearState(); setMouth('base'); }, ms || 2000);
+}
+
+/* ---------- speech bubble ---------- */
+var bubbleTimer = null;
+function guideEl(){
+  var pageEl = document.querySelector('.page.active');
+  var onHome = !pageEl || pageEl.getAttribute('data-page') === 'home';
+  return (onHome && heroMount && window.scrollY < 320) ? heroMount : dock;
+}
+function positionBubble(){
+  if(!bubble.classList.contains('show')) return;
+  var guide = guideEl();
+  var bw = bubble.offsetWidth || 240;
+  var bh = bubble.offsetHeight || 44;
+  var pad = 12;
+
+  /* Hero character: comic-style bubble centred above it, inside the stage card */
+  if(guide === heroMount && heroMount.parentElement){
+    var card = heroMount.parentElement.getBoundingClientRect();
+    var hx = clamp(card.left + card.width/2 - bw/2, pad, innerWidth - bw - pad);
+    var hy = Math.max(pad + 60, card.top + 14);
+    bubble.style.left = hx + 'px';
+    bubble.style.top  = hy + 'px';
+    bubble.classList.add('from-top');
+    bubble.classList.remove('flip');
+    return;
+  }
+  bubble.classList.remove('from-top');
+
+  var r = guide.getBoundingClientRect();
+  var anchorY = r.top + r.height * 0.14;
+
+  var x = r.right + 16;
+  var flipped = false;
+  if(x + bw > innerWidth - pad){        /* not enough room right → flip left */
+    x = r.left - bw - 16;
+    flipped = true;
+  }
+  if(x < pad){                           /* still tight → sandwich beside dock / over top */
+    x = clamp(r.right + 12, pad, innerWidth - bw - pad);
+  }
+  var y = clamp(anchorY, pad, innerHeight - bh - pad);
+
+  bubble.style.left = x + 'px';
+  bubble.style.top  = y + 'px';
+  bubble.classList.toggle('flip', flipped);
+}
+var hintTimer = null;
+function say(html, ms){
+  clearTimeout(hintTimer);
+  bubble.innerHTML = html;
+  bubble.classList.add('show');
+  positionBubble();
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(function(){ bubble.classList.remove('show'); }, ms || Math.max(2600, html.length * 55));
+}
+window.addEventListener('resize', positionBubble);
+
+/* ---------- eye tracking ---------- */
+function updateEyes(){
+  roots.forEach(function(root){
+    var r  = root.getBoundingClientRect();
+    var dx = mouse.x - (r.left + r.width/2);
+    var dy = mouse.y - (r.top + r.height*0.58);
+    var d  = Math.sqrt(dx*dx + dy*dy) || 1;
+    var mx = clamp(dx/d, -1, 1) * 4.6;
+    var my = clamp(dy/d, -1, 1) * 3.4;
+    root.querySelectorAll('.pupil').forEach(function(p){
+      p.setAttribute('transform','translate(' + mx.toFixed(2) + ',' + my.toFixed(2) + ')');
+    });
+  });
+}
+var eyeFrame = false;
+window.addEventListener('mousemove', function(e){
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  lastMove = performance.now();
+  if(!eyeFrame){
+    eyeFrame = true;
+    requestAnimationFrame(function(){ updateEyes(); eyeFrame = false; });
+  }
+}, {passive:true});
+window.addEventListener('touchmove', function(e){
+  if(e.touches[0]){
+    mouse.x = e.touches[0].clientX;
+    mouse.y = e.touches[0].clientY;
+    updateEyes();
+  }
+  lastMove = performance.now();
+}, {passive:true});
+window.addEventListener('load', updateEyes);
+
+/* ---------- idle thinking ---------- */
+var THOUGHTS = [
+  'Hmm… where would I go next? <b>Features</b>, maybe?',
+  'I followed your cursor. It wandered into the cards.',
+  'Thinking… a good site is just good hints in a row.',
+  'Psst — hover a link and I\'ll tell you what\'s behind it.',
+  'I once found a page in 240 milliseconds. Fast little scout.',
+  'Every section here is swept and safe. Promise.',
+  'Do you like searching? I love searching.',
+  'If you pause much longer I might start humming.'
+];
+var thoughtIndex = 0;
+if(!reduceMotion){
+  setInterval(function(){
+    if(document.hidden) return;
+    if(!bubble.classList.contains('show') && performance.now() - lastMove > 2600){
+      thoughtIndex = (thoughtIndex + 1) % THOUGHTS.length;
+      react('thinking', 1500);
+      say(THOUGHTS[thoughtIndex]);
+    }
+    if(performance.now() - lastMove > 4200){
+      var glance = pick([[-4.5,-1],[4.5,1],[-1,3.5],[2,-2.5]]);
+      roots.forEach(function(root){
+        root.querySelectorAll('.pupil').forEach(function(p){
+          p.setAttribute('transform','translate(' + glance[0] + ',' + glance[1] + ')');
+        });
+      });
+    }
+  }, 3600);
+  setInterval(function(){
+    if(document.hidden) return;
+    if(Math.random() < 0.15 && !bubble.classList.contains('show') && performance.now() - lastMove > 1400){
+      say(pick(THOUGHTS));
+    }
+  }, 11000);
+}
+
+/* ---------- hover hints ---------- */
+document.addEventListener('mouseover', function(e){
+  var t = e.target.closest('[data-hint], .link-chip, .card, .btn, .blog-card, .feature-row');
+  if(!t || t === hovering) return;
+  hovering = t;
+  var hint = t.getAttribute('data-hint');
+  if(!hint){
+    if(t.hasAttribute('data-scout-act')) hint = 'Poke me — I\'ll show you what I do.';
+    else if(t.classList.contains('card')) hint = 'Want the whole list? The Features page has it.';
+    else if(t.classList.contains('feature-row')) hint = 'This one is my favourite, honestly.';
+    else if(t.classList.contains('blog-card')) hint = 'A journal entry — read it if you like stories about searching.';
+    else if(t.classList.contains('btn')) hint = 'A button! Buttons are just doors with better manners.';
+  }
+  if(hint){
+    react('scanning', 800);
+    say('<span class="typing"><i></i><i></i><i></i></span>', 500);
+    var node = t;
+    hintTimer = setTimeout(function(){
+      if(hovering !== node) return;
+      bubble.innerHTML = hint;
+      bubble.classList.add('show');
+      positionBubble();
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(function(){ bubble.classList.remove('show'); }, Math.max(2600, hint.length * 55));
+      setMouth('smile');
+    }, 240);
+  }
+});
+document.addEventListener('mouseout', function(e){
+  var t = e.target.closest('[data-hint], .link-chip, .card, .btn, .blog-card, .feature-row');
+  if(t && hovering === t) hovering = null;
+});
+
+/* ---------- poke the scout ---------- */
+var POKE = ['Ha! That tickles.', 'I was born ready. Still ready.', 'You found me. Now let\'s find something else.', 'Beep! (I don\'t actually beep.)'];
+dock.addEventListener('click', function(){
+  if(navBusy) return;
+  say(pick(POKE));
+  react('yes', 800);
+});
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function showToast(text){
+  toastText.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+}
+
+/* ---------- live log ---------- */
+function logLine(text, cls){
+  if(!logEl) return;
+  var line = document.createElement('div');
+  line.className = 'line';
+  var t = new Date();
+  var hh = String(t.getHours()).padStart(2,'0');
+  var mm = String(t.getMinutes()).padStart(2,'0');
+  var ss = String(t.getSeconds()).padStart(2,'0');
+  line.innerHTML = '<span class="t">' + hh + ':' + mm + ':' + ss + '</span><span class="' + (cls||'') + '">' + text + '</span>';
+  logEl.appendChild(line);
+  while(logEl.children.length > 14) logEl.removeChild(logEl.firstChild);
+}
+logLine('scout online · eyes on cursor', 'ok');
+
+/* ============================================================
+   NAVIGATION + SEARCH ANIMATION
+   ============================================================ */
+var PAGE_INFO = {
+  home:     {title:'Home',           found:['hero copy','3 feature cards','search log ticker','latest journal'], items:9},
+  features: {title:'Features',       found:['eye tracking','thought bubbles','search animation','hover hints'], items:14},
+  demo:     {title:'Playground',     found:['link chips','live search log','reaction buttons'], items:11},
+  pricing:  {title:'Pricing',        found:['3 plans','popular badge','FAQ ×4'], items:18},
+  about:    {title:'About',          found:['origin story','4 live stats','a quote from Scout'], items:8},
+  blog:     {title:'Field journal',  found:['4 journal entries','reading times','topics'], items:12},
+  article:  {title:'Featured article', found:['the guide','byline','3 rules','related CTA'], items:7},
+  contact:  {title:'Contact',        found:['message form','3 contact cards','office hours'], items:9}
+};
+
+function updateNavActive(page){
+  topnav.querySelectorAll('a').forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('data-nav') === page);
+  });
+}
+
+function animateDock(dx, dy, scale, dur, ease){
+  dock.style.transition = 'transform ' + dur + 'ms ' + (ease || 'cubic-bezier(.34,1.2,.64,1)');
+  dock.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + scale + ')';
+}
+
+function createSweepLayer(){
+  var layer = document.createElement('div');
+  layer.id = 'sweep-layer';
+  layer.innerHTML = '<div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>' +
+                    '<div class="scanline"></div><div class="beam"></div>';
+  document.body.appendChild(layer);
+  requestAnimationFrame(function(){ layer.classList.add('on'); });
+  return layer;
+}
+
+function navTo(page, opts){
+  opts = opts || {};
+  if(navBusy || page === currentPage || !PAGE_INFO[page]) return;
+  navBusy = true;
+
+  var target  = PAGE_INFO[page];
+  var linkEl  = opts.linkEl;
+  bubble.classList.remove('show');
+  dock.style.pointerEvents = 'none';
+
+  var startRect = dock.getBoundingClientRect();
+  var cx = startRect.left + startRect.width/2;
+  var cy = startRect.top + startRect.height/2;
+
+  function phaseSweep(){
+    var layer = createSweepLayer();
+    var tx = innerWidth/2;
+    var ty = innerHeight*0.40;
+
+    addState('walking');
+    animateDock(tx - cx, ty - cy, 1.5, 480, 'cubic-bezier(.45,.05,.25,1)');
+
+    setStates('scanning');
+    setMouth('open');
+    badge.style.display = 'flex';
+    badgeText.textContent = 'Scout is hunting for “' + target.title + '”…';
+    logLine('sweep → “' + target.title + '”', 'scan');
+
+    setTimeout(function(){ logLine('scanning layout · ' + target.items + ' items', 'scan'); }, 380);
+
+    setTimeout(function(){
+      setStates('scanning','yes','spark');
+      var found = pick(target.found);
+      logLine('found: ' + found, 'ok');
+      badgeText.textContent = 'Found “' + target.title + '” — opening…';
+      showToast('Found “' + target.title + '” in ' + Math.round(rand(180,340)) + ' ms');
+    }, reduceMotion ? 60 : 1050);
+
+    setTimeout(function(){
+      /* open the page under the scout */
+      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+      var nextPage = document.querySelector('[data-page="' + page + '"]');
+      nextPage.classList.add('active');
+      currentPage = page;
+      updateNavActive(page);
+      window.scrollTo(0,0);
+
+      var heading = nextPage.querySelector('.page-head h1, .article h1, .hero h1');
+      if(heading){
+        heading.classList.remove('found-flash');
+        void heading.offsetWidth;
+        heading.classList.add('found-flash');
+      }
+
+      layer.classList.remove('on');
+      setTimeout(function(){ if(layer.parentNode) layer.parentNode.removeChild(layer); }, 420);
+
+      /* scout springs home */
+      dock.style.transition = 'transform .55s cubic-bezier(.34,1.4,.64,1)';
+      dock.style.transform = 'none';
+      setStates('yes');
+      setMouth('smile');
+      updateEyes();
+      badgeText.textContent = 'Scout is on “' + target.title + '”';
+      setTimeout(function(){ badge.style.display = 'none'; }, 2200);
+      setTimeout(function(){ say('Found it — welcome to <b>' + target.title + '</b>!'); }, 480);
+
+      setTimeout(function(){
+        clearState();
+        setMouth('base');
+        dock.style.transition = '';
+        dock.style.transform = '';
+        dock.style.pointerEvents = '';
+      }, 650);
+
+      try{ history.pushState({page:page}, '', '#' + page); }catch(err){}
+      if(page === 'about') animateCounts();
+      navBusy = false;
+    }, reduceMotion ? 300 : 1850);
+  }
+
+  if(linkEl && !reduceMotion){
+    var lr = linkEl.getBoundingClientRect();
+    var txL = clamp(lr.left + lr.width/2, 90, innerWidth - 90);
+    var tyL = clamp(lr.top + lr.height/2, 110, innerHeight - 90);
+    addState('walking');
+    setMouth('smile');
+    animateDock(txL - cx, tyL - cy, 0.92, 380, 'cubic-bezier(.4,0,.2,1)');
+    setTimeout(phaseSweep, 400);
+  } else {
+    phaseSweep();
+  }
+}
+
+/* ---------- delegated clicks ---------- */
+document.addEventListener('click', function(e){
+  var act = e.target.closest('[data-scout-act]');
+  if(act){
+    e.preventDefault();
+    doAction(act.getAttribute('data-scout-act'));
+    return;
+  }
+  var nav = e.target.closest('[data-nav]');
+  if(nav){
+    e.preventDefault();
+    if(nav.closest('#scout-dock')) return;
+    navTo(nav.getAttribute('data-nav'), {linkEl: nav});
+  }
+});
+
+function doAction(action){
+  if(action === 'think'){
+    react('thinking', 3000);
+    say(pick(['Hmm… let me think about that.', 'Thinking… thinking… got it. Maybe.', 'My feeler is tingling. That means ideas.']));
+  }
+  if(action === 'hunt'){ navTo(pick(['features','demo','pricing','blog']), {}); }
+  if(action === 'yes'){ react('yes', 1200); say('Approved! Excellent choice, honestly.'); }
+  if(action === 'no'){ react('no', 1000); say('Hmm, that one confused me. Let\'s look elsewhere.'); }
+  if(action === 'trip'){
+    var pages = Object.keys(PAGE_INFO).filter(function(p){ return p !== currentPage; });
+    navTo(pick(pages), {});
+  }
+}
+
+/* ---------- contact form ---------- */
+var contactForm = document.getElementById('contactForm');
+if(contactForm){
+  contactForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('fname').value.trim();
+    var msg  = document.getElementById('fmsg').value.trim();
+    if(!name || !msg){
+      react('no', 900);
+      say('Hold on — I need a name and a message. I\'m a scout, not a mind reader.');
+      return;
+    }
+    var safe = name.replace(/[<>"&]/g, '');
+    react('yes', 1600);
+    say('Got it, <b>' + safe + '</b>! I\'ll search my way to your inbox with a reply.');
+    showToast('Message sent — Scout is on it.');
+    logLine('new message from ' + safe.slice(0,20), 'ok');
+    contactForm.reset();
+  });
+}
+
+/* ---------- animated counters ---------- */
+var counted = false;
+function animateCounts(){
+  if(counted) return;
+  counted = true;
+  document.querySelectorAll('[data-count]').forEach(function(node){
+    var target = parseInt(node.getAttribute('data-count'), 10);
+    var suffix = node.getAttribute('data-suffix') || '';
+    var start = performance.now();
+    var dur = 1400;
+    function step(t){
+      var p = Math.min(1, (t - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      node.textContent = Math.round(target * eased).toLocaleString() + suffix;
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- history ---------- */
+window.addEventListener('popstate', function(e){
+  var page = (e.state && e.state.page) || (location.hash ? location.hash.slice(1) : 'home');
+  if(PAGE_INFO[page] && page !== currentPage){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    var np = document.querySelector('[data-page="' + page + '"]');
+    if(np){
+      np.classList.add('active');
+      currentPage = page;
+      updateNavActive(page);
+      window.scrollTo(0,0);
+    }
+  }
+});
+(function initHash(){
+  var h = location.hash ? location.hash.slice(1) : '';
+  if(h && PAGE_INFO[h]){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    var np = document.querySelector('[data-page="' + h + '"]');
+    if(np){ np.classList.add('active'); currentPage = h; updateNavActive(h); }
+  }
+  try{ history.replaceState({page:currentPage}, '', location.pathname + (currentPage !== 'home' ? '#' + currentPage : '')); }catch(err){}
+})();
+
+/* ---------- scroll ---------- */
+var scrollTick = false;
+window.addEventListener('scroll', function(){
+  if(!scrollTick){
+    scrollTick = true;
+    requestAnimationFrame(function(){
+      positionBubble();
+      scrollTick = false;
+    });
+  }
+}, {passive:true});
+
+/* ---------- boot ---------- */
+setTimeout(function(){
+  say('Hi! I\'m <b>Scout</b>. Click any link — I\'ll search the page before you get there.');
+  react('yes', 1300);
+}, 900);
+
+/* ---------- ticker: duplicate for a seamless loop ---------- */
+var track = document.getElementById('tickerTrack');
+if(track){
+  var clone = track.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.setAttribute('aria-hidden','true');
+  track.parentNode.appendChild(clone);
+}
+
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a386871d13401d',t:'MTc5NzMxNzU0Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a386871d13401d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
